@@ -1,3 +1,2 @@
-# Artefak desain tidak dihitung sebagai bahasa utama repo
-docs/design.figcraft linguist-documentation linguist-vendored -linguist-detectable
-docs/prototype.html linguist-documentation linguist-vendored -linguist-detectable
+# Artefak desain tidak dihitung sebagai bahasa pemrograman repo
+docs/design.figcraft linguist-documentation linguist-vendored
