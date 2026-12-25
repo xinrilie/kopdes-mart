@@ -1,9 +1,9 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRouter } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Papan } from '@/components/brand';
+import { BrandMini } from '@/components/brand';
 import { PromoCarousel } from '@/components/promo-carousel';
 import { ProductCard } from '@/components/product-card';
 import { AppText } from '@/components/text';
@@ -11,9 +11,18 @@ import { categories, productsByIds } from '@/data/products';
 import { useApp } from '@/store/app-store';
 import { colors, layout } from '@/theme';
 
-const filters = ['Semua', ...categories];
-const kebutuhanPokok = productsByIds(['beras-premium', 'minyak-goreng']);
+const kebutuhanPokok = productsByIds([
+  'beras-premium',
+  'minyak-goreng',
+  'gula-pasir',
+  'mie-instan',
+]);
 const palingLaris = productsByIds(['gula-pasir', 'mie-instan']);
+const categoryEmoji: Record<(typeof categories)[number], string> = {
+  Sembako: '🍚',
+  'Rumah Tangga': '🧺',
+  'Perawatan Diri': '🧼',
+};
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -42,7 +51,7 @@ export default function HomeScreen() {
           </View>
         ) : null}
 
-        <Papan variant="slim" />
+        <BrandMini />
 
         <Pressable
           accessibilityRole="search"
@@ -50,12 +59,34 @@ export default function HomeScreen() {
           onPress={() => openProduk()}
           style={({ pressed }) => [styles.search, pressed && { opacity: 0.85 }, { cursor: 'pointer' }]}>
           <Ionicons name="search-outline" size={19} color={colors.muted} />
-          <AppText variant="body" tone="muted" style={styles.searchText}>
-            Cari beras, minyak, sabun...
+          <AppText variant="body" tone="muted" numberOfLines={1} style={styles.searchText}>
+            Cari kebutuhan harian...
           </AppText>
         </Pressable>
 
         <PromoCarousel onPress={openProduk} />
+
+        <View style={styles.cats}>
+          {categories.map((category) => (
+            <Pressable
+              key={category}
+              accessibilityRole="button"
+              accessibilityLabel={`Kategori ${category}`}
+              onPress={() => openProduk(category)}
+              style={({ pressed }) => [
+                styles.cat,
+                pressed && { opacity: 0.82 },
+                { cursor: 'pointer' },
+              ]}>
+              <View style={styles.catIcon}>
+                <Text style={styles.catEmoji}>{categoryEmoji[category]}</Text>
+              </View>
+              <AppText style={styles.catLabel} numberOfLines={2}>
+                {category}
+              </AppText>
+            </Pressable>
+          ))}
+        </View>
 
         <View style={styles.sectionHead}>
           <AppText variant="title" style={styles.sectionTitle}>
@@ -80,32 +111,6 @@ export default function HomeScreen() {
             />
           ))}
         </View>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}>
-          {filters.map((item) => {
-            const active = item === 'Semua';
-            return (
-              <Pressable
-                key={item}
-                accessibilityRole="button"
-                accessibilityLabel={`Lihat kategori ${item}`}
-                onPress={() => openProduk(item)}
-                style={({ pressed }) => [
-                  styles.chip,
-                  active && styles.chipActive,
-                  pressed && { opacity: 0.8 },
-                  { cursor: 'pointer' },
-                ]}>
-                <AppText variant="label" tone={active ? 'inverse' : 'ink'}>
-                  {item}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </ScrollView>
 
         <View style={styles.sectionHead}>
           <AppText variant="title" style={styles.sectionTitle}>
@@ -168,10 +173,46 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   searchText: {
+    flex: 1,
     fontSize: 13.5,
   },
+  cats: {
+    marginTop: 14,
+    flexDirection: 'row',
+    gap: 10,
+  },
+  cat: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 7,
+    paddingVertical: 12,
+    paddingHorizontal: 6,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.white,
+  },
+  catIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: colors.soft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  catEmoji: {
+    fontSize: 20,
+    lineHeight: 25,
+  },
+  catLabel: {
+    fontSize: 11.5,
+    lineHeight: 14,
+    fontWeight: '600',
+    textAlign: 'center',
+    color: colors.ink,
+  },
   sectionHead: {
-    marginTop: 18,
+    marginTop: 20,
     marginBottom: 10,
     flexDirection: 'row',
     alignItems: 'center',
@@ -183,28 +224,14 @@ const styles = StyleSheet.create({
   },
   grid: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
+    rowGap: 12,
   },
   gridLast: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
-  },
-  chips: {
-    marginTop: 16,
-    gap: 8,
-    paddingRight: 8,
-  },
-  chip: {
-    minHeight: 36,
-    justifyContent: 'center',
-    paddingHorizontal: 14,
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.white,
-  },
-  chipActive: {
-    backgroundColor: colors.navy,
-    borderColor: colors.navy,
+    rowGap: 12,
   },
 });

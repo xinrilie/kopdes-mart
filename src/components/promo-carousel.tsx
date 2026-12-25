@@ -4,6 +4,8 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { AppText } from '@/components/text';
 import { colors, fonts } from '@/theme';
 
+type Tone = 'red' | 'navy' | 'cream';
+
 type Slide = {
   tag: string;
   title: string;
@@ -12,17 +14,19 @@ type Slide = {
   emoji: string;
   badge?: string;
   filter?: string;
+  tone: Tone;
 };
 
 const slides: Slide[] = [
   {
     tag: 'PROMO SPESIAL',
-    title: 'Hemat Sembako Pokok',
+    title: 'Hemat Sembako',
     body: 'Potongan hingga Rp10.000 untuk kebutuhan pokok pilihan.',
     cta: 'Lihat Promo',
     emoji: '🍚',
     badge: '-13%',
     filter: 'Promo',
+    tone: 'red',
   },
   {
     tag: 'AMBIL DI KOPERASI',
@@ -30,6 +34,7 @@ const slides: Slide[] = [
     body: 'Pesan dari rumah, ambil di gerai koperasi desa.',
     cta: 'Lihat Produk',
     emoji: '🏪',
+    tone: 'navy',
   },
   {
     tag: 'ANTAR KE RUMAH',
@@ -37,8 +42,65 @@ const slides: Slide[] = [
     body: 'Belanja kebutuhan harian, diantar sampai rumah.',
     cta: 'Mulai Belanja',
     emoji: '🛵',
+    tone: 'cream',
   },
 ];
+
+type Palette = {
+  bg: string;
+  ink: string;
+  sub: string;
+  pill: string;
+  pillInk: string;
+  ring: string;
+  ctaBg: string;
+  ctaInk: string;
+  notch: string;
+  dot: string;
+  dotActive: string;
+};
+
+const palettes: Record<Tone, Palette> = {
+  red: {
+    bg: colors.red,
+    ink: colors.white,
+    sub: 'rgba(255,255,255,0.92)',
+    pill: 'rgba(255,255,255,0.18)',
+    pillInk: colors.white,
+    ring: 'rgba(255,255,255,0.16)',
+    ctaBg: colors.white,
+    ctaInk: colors.red,
+    notch: colors.bg,
+    dot: 'rgba(255,255,255,0.5)',
+    dotActive: colors.white,
+  },
+  navy: {
+    bg: colors.navy,
+    ink: colors.white,
+    sub: 'rgba(255,255,255,0.9)',
+    pill: 'rgba(255,255,255,0.16)',
+    pillInk: colors.white,
+    ring: 'rgba(255,255,255,0.14)',
+    ctaBg: colors.white,
+    ctaInk: colors.navy,
+    notch: colors.bg,
+    dot: 'rgba(255,255,255,0.5)',
+    dotActive: colors.white,
+  },
+  cream: {
+    bg: colors.papanWhite,
+    ink: colors.navy,
+    sub: colors.muted,
+    pill: colors.redSoft,
+    pillInk: colors.red,
+    ring: colors.redSoft,
+    ctaBg: colors.red,
+    ctaInk: colors.white,
+    notch: colors.bg,
+    dot: 'rgba(22,58,102,0.3)',
+    dotActive: colors.navy,
+  },
+};
 
 export function PromoCarousel({ onPress }: { onPress: (filter?: string) => void }) {
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -54,9 +116,11 @@ export function PromoCarousel({ onPress }: { onPress: (filter?: string) => void 
     return () => clearTimeout(timer);
   }, [width, active]);
 
+  const activePalette = palettes[slides[active]?.tone ?? 'red'];
+
   return (
     <View
-      style={styles.wrap}
+      style={[styles.wrap, { backgroundColor: activePalette.bg }]}
       onLayout={(event) => setWidth(Math.round(event.nativeEvent.layout.width))}>
       <ScrollView
         ref={scrollRef}
@@ -72,44 +136,55 @@ export function PromoCarousel({ onPress }: { onPress: (filter?: string) => void 
           );
           if (next !== active) setActive(next);
         }}>
-        {slides.map((slide) => (
-          <Pressable
-            key={slide.tag}
-            accessibilityRole="button"
-            accessibilityLabel={`${slide.title}. ${slide.cta}`}
-            onPress={() => onPress(slide.filter)}
-            style={{ width: width || 320 }}>
-            <View style={styles.card}>
-              <View pointerEvents="none" style={styles.roof1} />
-              <View pointerEvents="none" style={styles.roof2} />
-              <View pointerEvents="none" style={styles.glow} />
-              <View style={styles.body}>
-                <View style={styles.tagPill}>
-                  <AppText style={styles.tagText}>{slide.tag}</AppText>
-                </View>
-                <AppText style={styles.title} numberOfLines={1}>
-                  {slide.title}
-                </AppText>
-                <AppText style={styles.text}>{slide.body}</AppText>
-                <View style={styles.cta}>
-                  <AppText style={styles.ctaText}>{slide.cta}</AppText>
-                </View>
-              </View>
-              <View style={styles.art}>
-                <Text style={styles.emoji}>{slide.emoji}</Text>
-                {slide.badge ? (
-                  <View style={styles.badge}>
-                    <AppText style={styles.badgeText}>{slide.badge}</AppText>
+        {slides.map((slide) => {
+          const p = palettes[slide.tone];
+          return (
+            <Pressable
+              key={slide.tag}
+              accessibilityRole="button"
+              accessibilityLabel={`${slide.title}. ${slide.cta}`}
+              onPress={() => onPress(slide.filter)}
+              style={({ pressed }) => [{ width: width || 320 }, pressed && { opacity: 0.94 }]}>
+              <View style={[styles.card, { backgroundColor: p.bg }]}>
+                <View style={styles.body}>
+                  <View style={[styles.tagPill, { backgroundColor: p.pill }]}>
+                    <AppText style={[styles.tagText, { color: p.pillInk }]}>{slide.tag}</AppText>
                   </View>
-                ) : null}
+                  <AppText style={[styles.title, { color: p.ink }]} numberOfLines={1}>
+                    {slide.title}
+                  </AppText>
+                  <AppText style={[styles.text, { color: p.sub }]}>{slide.body}</AppText>
+                  <View style={[styles.cta, { backgroundColor: p.ctaBg }]}>
+                    <AppText style={[styles.ctaText, { color: p.ctaInk }]}>{slide.cta}</AppText>
+                  </View>
+                </View>
+                <View style={[styles.art, { borderColor: p.ring }]}>
+                  <View style={[styles.artInner, { backgroundColor: p.ring }]}>
+                    <Text style={styles.emoji}>{slide.emoji}</Text>
+                  </View>
+                  {slide.badge ? (
+                    <View style={styles.badge}>
+                      <AppText style={styles.badgeText}>{slide.badge}</AppText>
+                    </View>
+                  ) : null}
+                </View>
+                <View pointerEvents="none" style={[styles.notch, styles.notchTop, { backgroundColor: p.notch }]} />
+                <View pointerEvents="none" style={[styles.notch, styles.notchBottom, { backgroundColor: p.notch }]} />
               </View>
-            </View>
-          </Pressable>
-        ))}
+            </Pressable>
+          );
+        })}
       </ScrollView>
       <View pointerEvents="none" style={styles.dots}>
         {slides.map((slide, index) => (
-          <View key={slide.tag} style={[styles.dot, index === active && styles.dotActive]} />
+          <View
+            key={slide.tag}
+            style={[
+              styles.dot,
+              { backgroundColor: index === active ? activePalette.dotActive : activePalette.dot },
+              index === active && styles.dotActive,
+            ]}
+          />
         ))}
       </View>
     </View>
@@ -118,69 +193,30 @@ export function PromoCarousel({ onPress }: { onPress: (filter?: string) => void 
 
 const styles = StyleSheet.create({
   wrap: {
-    height: 142,
+    height: 150,
     borderRadius: 18,
     overflow: 'hidden',
+    marginTop: 14,
   },
   card: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.red,
     paddingHorizontal: 16,
     paddingVertical: 14,
     overflow: 'hidden',
   },
-  roof1: {
-    position: 'absolute',
-    right: -34,
-    top: -30,
-    width: 0,
-    height: 0,
-    borderLeftWidth: 120,
-    borderRightWidth: 120,
-    borderBottomWidth: 90,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderBottomColor: 'rgba(255,255,255,0.08)',
-    transform: [{ rotate: '18deg' }],
-  },
-  roof2: {
-    position: 'absolute',
-    right: 10,
-    bottom: -46,
-    width: 0,
-    height: 0,
-    borderLeftWidth: 86,
-    borderRightWidth: 86,
-    borderBottomWidth: 64,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
-    borderBottomColor: 'rgba(255,255,255,0.06)',
-    transform: [{ rotate: '-14deg' }],
-  },
-  glow: {
-    position: 'absolute',
-    right: 18,
-    top: 14,
-    width: 86,
-    height: 86,
-    borderRadius: 43,
-    backgroundColor: 'rgba(255,255,255,0.10)',
-  },
   body: {
     flex: 1,
-    paddingRight: 10,
+    paddingRight: 12,
   },
   tagPill: {
     alignSelf: 'flex-start',
-    backgroundColor: 'rgba(255,255,255,0.18)',
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
   tagText: {
-    color: colors.white,
     fontSize: 8.5,
     lineHeight: 11,
     fontWeight: '700',
@@ -189,47 +225,52 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: fonts.display,
     fontWeight: '700',
-    fontSize: 20,
-    lineHeight: 24,
-    color: colors.white,
-    marginTop: 6,
+    fontSize: 21,
+    lineHeight: 25,
+    marginTop: 7,
   },
   text: {
-    color: 'rgba(255,255,255,0.95)',
-    fontSize: 11,
-    lineHeight: 15,
+    fontSize: 11.5,
+    lineHeight: 15.5,
     marginTop: 3,
-    maxWidth: 210,
+    maxWidth: 195,
   },
   cta: {
     alignSelf: 'flex-start',
-    backgroundColor: colors.white,
     borderRadius: 999,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    marginTop: 8,
+    paddingHorizontal: 13,
+    paddingVertical: 6,
+    marginTop: 9,
   },
   ctaText: {
-    color: colors.red,
     fontSize: 10.5,
     lineHeight: 14,
     fontWeight: '700',
   },
   art: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    backgroundColor: 'rgba(255,255,255,0.14)',
+    width: 78,
+    height: 78,
+    borderRadius: 39,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 4,
+  },
+  artInner: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
     alignItems: 'center',
     justifyContent: 'center',
   },
   emoji: {
-    fontSize: 38,
-    lineHeight: 44,
+    fontSize: 32,
+    lineHeight: 38,
   },
   badge: {
     position: 'absolute',
-    top: -6,
+    top: -4,
     right: -8,
     width: 36,
     height: 36,
@@ -244,6 +285,19 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     fontSize: 10,
   },
+  notch: {
+    position: 'absolute',
+    right: -8,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+  },
+  notchTop: {
+    top: -8,
+  },
+  notchBottom: {
+    bottom: -8,
+  },
   dots: {
     position: 'absolute',
     bottom: 10,
@@ -255,10 +309,8 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 3,
-    backgroundColor: 'rgba(255,255,255,0.5)',
   },
   dotActive: {
     width: 16,
-    backgroundColor: colors.white,
   },
 });

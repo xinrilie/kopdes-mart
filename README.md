@@ -1,100 +1,133 @@
-# KopdesMart — Konsep Demo Portofolio
+# KopdesMart
+
+![Expo SDK](https://img.shields.io/badge/Expo-SDK%2058-000000?logo=expo&logoColor=white)
+![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-C8102E)
 
 > **KopdesMart adalah konsep demo portofolio, bukan aplikasi resmi Kementerian Koperasi.**
 
-Aplikasi katalog retail untuk koperasi desa/kelurahan: warga menjelajah sembako dan kebutuhan harian, menambah ke keranjang, lalu memilih **Ambil di Koperasi** atau **Antar ke Rumah**. Identitas visual mengikuti program Koperasi Desa/Kelurahan Merah Putih — fasad gerai merah–putih, border biru tua, dan **logo resmi Kopdes Merah Putih** (diunduh dari direktori logo publik yang memuat logo simkopdes.go.id, berkas `assets/brand/kopdes-merah-putih.png`).
+Aplikasi katalog retail untuk koperasi desa/kelurahan: warga menjelajah sembako dan kebutuhan harian, menambah ke keranjang, lalu memilih **Ambil di Koperasi** atau **Antar ke Rumah**. Identitas visual mengikuti program Koperasi Desa/Kelurahan Merah Putih — merah `#C8102E`, navy `#163A66`, krem `#F6F2E9`, dan logo resmi Kopdes Merah Putih di `assets/brand/kopdes-merah-putih.png`.
 
-## Status
+![Preview Home KopdesMart](docs/previews/02-home.png)
 
-- **Fase desain (selesai):** 14 frame hi-fi di FigCraft — 5 storyboard splash (1 frame mulai kosong + 4 tahap animasi) + 9 layar utama.
-- **Fase aplikasi (selesai, lokal):** aplikasi Expo Router di `src/` mengikuti desain ini — guest-first, katalog 12 produk, keranjang lokal, favorit (wajib login), checkout Ambil/Antar, pesanan dengan timer status 4 tahap, splash sequensial (tap skip, reduced motion), disclaimer demo.
-- **Belum:** backend Supabase nyata. Fase ini memakai store lokal AsyncStorage (`kopdesmart/state/v1`) dengan login demo (email + kata sandi ≥ 6 karakter, tanpa verifikasi server) dan pembayaran simulasi.
+## Fitur
 
-## Menjalankan aplikasi (Expo)
+- **Guest-first** — langsung ke Home tanpa login; keranjang & pesanan tersimpan lokal di perangkat.
+- **Katalog 12 produk** — Sembako, Rumah Tangga, Perawatan Diri; 4 sembako inti berlabel **Pokok**.
+- **Pencarian & filter** — search live debounce 300 ms, filter kategori/promo/favorit, sortir (Laris, Termurah, Termahal, Nama A–Z).
+- **Keranjang lokal** — stepper qty dengan batas stok, hapus item, ringkasan subtotal/ongkir/total.
+- **Dua fulfillment** — Ambil di Koperasi (gratis) atau Antar ke Rumah (Rp12.000, gratis ≥ Rp150.000).
+- **Checkout simulasi** — login demo (email + sandi ≥ 6 karakter), alamat, pembayaran simulasi.
+- **Pesanan** — kode `KM-YYMMDD-NNN`, timer status 4 tahap (Diproses → Dikemas → Dikirim/Siap diambil → Selesai).
+- **Favorit** — wajib login, tersimpan per akun demo.
+- **Splash sequensial** — 4 tahap animasi, tap untuk skip, menghormati reduced motion.
+- **Responsif** — web/mobile 360×800 dan 390×844 sudah diverifikasi.
+
+## Menjalankan
 
 ```bash
 npm install
-npm run web        # expo start --web
+npm run web        # expo start --web  → http://localhost:8081
 npm run android    # expo start --android
 npm run typecheck  # tsc --noEmit
 npm run lint       # expo lint
 npx expo export --platform web   # build statis ke dist/
 ```
 
-- Rute: `/` (Home, guest), `/produk`, `/cart`, `/profile` (tab), `/product/[id]`, `/checkout`, `/orders`, `/address`, `/login`.
-- Ikon & splash native dibuat dari logo resmi di `assets/images/`; logo di `assets/brand/kopdes-merah-putih.png`.
-- Font web memakai Bahnschrift + Segoe UI (font sistem Windows); di HP jatuh ke font sistem setara (Android `sans-serif-condensed`/`sans-serif`, iOS `Helvetica Neue`).
 - Ekspor web mode `single` (SPA) — hosting statis perlu fallback rewrite semua rute ke `index.html`.
+- Font web memakai Bahnschrift + Segoe UI; di HP jatuh ke font sistem setara (Android `sans-serif-condensed`/`sans-serif`, iOS `Helvetica Neue`).
+- Ikon & splash native dibuat dari logo resmi di `assets/images/`.
 
-## Alur aplikasi (runtime)
+## Rute
 
-1. **Splash sequensial singkat:** logo resmi muncul → **KOPDESMART** menyusul → garis aksen + subline → tagline, satu per satu dengan animasi kontinu antar tahap (di storyboard prototipe total ±3 detik agar urutannya kebaca). Target runtime ±1,2–1,5 detik saat pertama/update besar; pembukaan berikutnya logo + wordmark statis ±0,6 detik; bisa di-tap untuk dilewati; reduced motion = fade sederhana. Data dimuat paralel.
-2. **Langsung ke Home sebagai guest** — tampilan biasa tanpa label/banner tamu; keranjang tersimpan lokal di perangkat. Sapaan nama hanya muncul setelah login.
-3. **Login lewat tab Profil** (atau saat menekan favorit/checkout). Setelah login, Home & Profil berubah ke state akun.
-4. Frame Figma menampilkan **contoh state sudah login** (Siti Aminah) sebagai visual portofolio.
+| Rute | Fungsi |
+| --- | --- |
+| `/` | Home (guest / akun), tab bottom |
+| `/produk` | Katalog + filter + sortir, tab bottom |
+| `/cart` | Keranjang, tab bottom |
+| `/profile` | Profil, favorit, menu, tab bottom |
+| `/product/[id]` | Detail produk |
+| `/checkout` | Checkout Ambil/Antar |
+| `/orders` | Pesanan Saya + timer status |
+| `/address` | Alamat pengiriman |
+| `/login` | Login / daftar demo |
 
-## File desain
+## Alur aplikasi
 
-- `design.figcraft` — dokumen FigCraft (14 frame 402×874, satu halaman "KopdesMart — Hi-fi", sudah tersambung prototipe: 70 interaksi + flow "KopdesMart — Alur Utama").
-- `prototype.html` — ekspor prototipe HTML mandiri; buka langsung di browser (offline) untuk uji klik.
-- `previews/` — screenshot tiap layar (frame `00 · Splash — Mulai` yang kosong tidak diekspor):
+1. **Splash sequensial** — logo → KOPDESMART → garis aksen + subline → tagline (±1,2–1,5 detik; tap untuk skip; reduced motion = fade).
+2. **Home sebagai guest** — sapaan nama hanya muncul setelah login.
+3. **Login lewat Profil** (atau saat menekan favorit) — setelah login, Home & Profil berubah ke state akun.
+4. **Belanja** — Produk → Detail → Keranjang → Checkout → Pesanan.
+
+Detail arsitektur & state model: [`docs/ARSITEKTUR.md`](docs/ARSITEKTUR.md).
+
+## Struktur repo
+
+```
+src/
+  app/              # rute Expo Router
+    (app)/(tabs)/   # Home, Produk, Keranjang, Profil
+    (app)/          # checkout, orders, address, product/[id]
+    login.tsx
+  components/       # brand, product-card, promo-carousel, splash, dll.
+  data/products.ts  # katalog demo 12 produk
+  lib/format.ts     # format Rupiah, persen promo
+  store/app-store.tsx  # state lokal AsyncStorage (kopdesmart/state/v1)
+  theme.ts          # token warna, font, layout
+assets/
+  brand/            # logo resmi Kopdes Merah Putih
+  images/           # ikon & splash native
+docs/
+  design.figcraft   # dokumen desain FigCraft (14 frame)
+  prototype.html    # prototipe HTML mandiri
+  previews/         # screenshot tiap layar
+  ARSITEKTUR.md
+.github/workflows/ci.yml
+```
+
+## Status & keputusan produk
+
+- **Backend:** belum ada backend nyata. Fase ini memakai store lokal AsyncStorage (`kopdesmart/state/v1`) dengan login demo dan pembayaran simulasi; rencana berikutnya Supabase.
+- **Katalog:** 12 produk (4 per kategori), 4 sembako inti berlabel Pokok, promo harga coret pada Beras, Minyak, Mie, dan Deterjen Bubuk. Tanpa rating.
+- **Fulfillment:** Ambil di Koperasi (gratis) atau Antar ke Rumah (Rp12.000, gratis ≥ Rp150.000).
+- **Status pesanan:** 4 tahap berbasis timer 1/2/5 menit dari `created_at`.
+- **Guest:** bebas menjelajah & keranjang lokal; login wajib untuk favorit dan checkout.
+
+## Desain
+
+Dokumen desain ada di [`docs/design.figcraft`](docs/design.figcraft) (14 frame hi-fi, 70 interaksi, flow "KopdesMart — Alur Utama") dan ekspor prototipe mandiri [`docs/prototype.html`](docs/prototype.html) yang bisa dibuka offline di browser.
 
 | Layar | Preview |
 | --- | --- |
-| 00a Splash — Logo | `previews/00a-splash-logo.png` |
-| 00b Splash — Wordmark | `previews/00b-splash-wordmark.png` |
-| 00c Splash — Subline | `previews/00c-splash-subline.png` |
-| 00d Splash — Tagline | `previews/00d-splash-tagline.png` |
-| 01 Login | `previews/01-login.png` |
-| 02 Home | `previews/02-home.png` |
-| 03 Produk | `previews/03-produk.png` |
-| 04 Detail Produk | `previews/04-detail.png` |
-| 05 Keranjang | `previews/05-keranjang.png` |
-| 06a Checkout — Antar ke Rumah | `previews/06a-checkout-antar.png` |
-| 06b Checkout — Ambil di Koperasi | `previews/06b-checkout-ambil.png` |
-| 07 Pesanan Saya | `previews/07-pesanan.png` |
-| 08 Profil | `previews/08-profil.png` |
+| 00a Splash — Logo | `docs/previews/00a-splash-logo.png` |
+| 00b Splash — Wordmark | `docs/previews/00b-splash-wordmark.png` |
+| 00c Splash — Subline | `docs/previews/00c-splash-subline.png` |
+| 00d Splash — Tagline | `docs/previews/00d-splash-tagline.png` |
+| 01 Login | `docs/previews/01-login.png` |
+| 02 Home | `docs/previews/02-home.png` |
+| 03 Produk | `docs/previews/03-produk.png` |
+| 04 Detail Produk | `docs/previews/04-detail.png` |
+| 05 Keranjang | `docs/previews/05-keranjang.png` |
+| 06a Checkout — Antar ke Rumah | `docs/previews/06a-checkout-antar.png` |
+| 06b Checkout — Ambil di Koperasi | `docs/previews/06b-checkout-ambil.png` |
+| 07 Pesanan Saya | `docs/previews/07-pesanan.png` |
+| 08 Profil | `docs/previews/08-profil.png` |
 
-## Prototipe — cara uji
+Catatan: `previews/02-home.png` sudah diperbarui dengan screenshot aplikasi terbaru; frame lain adalah hasil desain FigCraft awal.
 
-- **Di FigCraft:** buka `design.figcraft`, lalu Present dari frame `00 · Splash — Mulai` (flow "KopdesMart — Alur Utama", link `figcraft://present/8774`). Splash berjalan otomatis, satu elemen masuk tiap tahap (±3 detik total):
-  - `00 · Mulai` → `00a · Logo`: jeda 200 ms, Smart Animate 450 ms — tile putih + logo fade-in sambil membesar (92×69 → 104×78).
-  - `00a` → `00b · Wordmark`: jeda 350 ms, Smart Animate 400 ms — **KOPDESMART** naik & fade-in.
-  - `00b` → `00c · Subline`: jeda 300 ms, Smart Animate 400 ms — garis aksen melebar + subline menyusul.
-  - `00c` → `00d · Tagline`: jeda 300 ms, Smart Animate 400 ms — tagline masuk terakhir.
-  - `00d` → Home: jeda 250 ms, dissolve 250 ms.
-  - Ketuk di mana saja di layar splash untuk skip langsung ke Home.
-- **Di browser (offline):** buka `prototype.html` — hasil ekspor HTML FigCraft (13 layar + frame mulai, hotspot klik) ditambah skrip auto-advance mengikuti urutan splash yang sama + View Transitions API (crossfade halus antar layar); browser lama tanpa View Transitions tetap berfungsi (pindah instan).
-- **Alur yang tersambung:**
-  - Splash 00 → 00a → 00b → 00c → 00d → Home; klik = skip ke Home.
-  - Tab bar Home ↔ Produk ↔ Keranjang ↔ Profil.
-  - Home: kartu produk → Detail; search, chip kategori, "Lihat semua", carousel → Produk.
-  - Produk: ikon keranjang → Keranjang; kartu produk → Detail.
-  - Detail: Kembali → Produk; Keranjang → Keranjang; Beli Sekarang → Checkout Antar.
-  - Keranjang: Kembali → Home; Checkout → Checkout Antar; rekomendasi → Detail.
-  - Checkout Antar ⇄ Ambil; Buat Pesanan → Pesanan; Kembali → Keranjang.
-  - Pesanan: Kembali → Profil; Pesan Lagi → Keranjang.
-  - Profil: Keluar → Login; Pesanan Saya → Pesanan; favorit → Detail.
-  - Login: Masuk → Profil (state akun); Kembali → Home.
-- Catatan: frame Figma menampilkan contoh state sudah login; di implementasi aplikasi nanti, aplikasi dibuka sebagai guest di Home dan login lewat Profil. Daftar, Lupa sandi, filter, dan sortir belum punya layar terpisah di prototipe.
+## Identitas visual
 
-## Identitas & Sistem Visual — "Fasad Gerai Kopdes Digital"
-
-- **Splash (5 frame, animasi Smart Animate):** logo resmi Kopdes Merah Putih polos di tile putih (tanpa atap tambahan — logo resmi sendiri sudah berbentuk rumah). Semua frame memakai set layer bernama sama: `00 · Mulai` kosong (semua elemen opasitas 0, tile 92×69), lalu tile + bayangan masuk ke posisi akhir (104×78, tidak bergerak lagi), **KOPDESMART** naik & fade-in, garis aksen melebar + subline menyusul, tagline masuk terakhir; indikator tahap 4 langkah bermorph di bawah (22/6 px).
-- **Login (papan hero 172 px):** atap navy, panel merah `#C8102E` dengan logo resmi di slot putih + pemisah tipis, judul **KOPDESMART**, subline *"Koperasi Desa • Gerai Sembako & Kebutuhan Harian"*, dan pita putih bertagline *"Bangun Ekonomi Desa, Kokohkan Ekonomi Bangsa"*. Tanpa tombol tamu — pengguna sudah masuk sebagai guest dari Home; ada tombol kembali dan tautan "Belum punya akun? Daftar".
-- **Home (fasad ramping 100 px, ±11% layar):** roof navy/merah tipis, logo resmi + **KOPDESMART** + subline di panel merah, dan strip putih berisi info fungsional *"Buka 07.00–20.00 • Ambil di Koperasi • Antar ke Rumah"*. Tagline panjang tidak diulang di Home.
-- **Brand mini:** Produk & Profil memakai logo kecil (34×26) + wordmark navy di header. Detail, Keranjang, Checkout, dan Pesanan fokus pada tugas tanpa papan.
-- **Carousel promo:** gradien merah dengan motif roofline halus di belakang ilustrasi produk.
-- **Palet:** merah `#C8102E` (aksi, promo, aksen), navy `#163A66` (border, badge Pokok), krem `#F6F2E9` (latar), putih kartu, hijau `#1F7A4D` (stok tersedia/ongkir gratis/buka), amber `#F2B544` (diskon), `#1C1B17` (teks utama).
+- **Palet:** merah `#C8102E` (aksi, promo, aksen), navy `#163A66` (border, badge Pokok), krem `#F6F2E9` (latar), putih kartu, hijau `#1F7A4D` (sukses), amber `#F2B544` (diskon), `#1C1B17` (teks).
 - **Tipografi:** Bahnschrift (papan, judul, harga, angka) + Segoe UI (teks UI).
-- **Ilustrasi produk:** 12 ilustrasi vektor orisinal (label bersih tanpa merek) untuk katalog demo.
-- **Komponen kunci:** kartu produk dengan badge **Pokok** / **-x%**, harga coret, tombol `+ Keranjang`; stepper qty; pill status; kartu pilihan pengiriman; stepper 4 tahap pesanan; tile favorit.
+- **Home:** `BrandMini` (logo kecil + wordmark), search, carousel promo gaya tiket dengan 3 warna slide (merah/navy/krem), 3 kartu kategori, grid Kebutuhan Pokok 2×2, Paling Laris.
+- **Login:** papan hero dengan logo resmi, wordmark, subline, tagline.
+- **Ilustrasi produk:** 12 ilustrasi vektor orisinal (label bersih tanpa merek).
 
-## Ringkasan Keputusan Produk
+## Disclaimer
 
-- **Backend:** Supabase (Android-first). Tamu bebas menjelajah dan keranjang lokal; wajib login saat checkout dan favorit.
-- **Katalog:** 12 produk (Sembako, Rumah Tangga, Perawatan Diri — 4 masing-masing). 4 sembako inti berlabel `is_staple` (Pokok): Beras Premium 5 kg Rp69.000, Gula Pasir 1 kg Rp17.500, Minyak Goreng 2 L Rp42.000, Mie Instan Kemasan 10 Rp32.000. Promo harga coret pada Beras, Minyak, Mie, dan Deterjen Bubuk 800 g. Tanpa rating; `sold_count` internal untuk urutan Laris.
-- **Fulfillment:** Ambil di Koperasi (gratis) atau Antar ke Rumah (Rp12.000, gratis ≥ Rp150.000, alamat dari `profiles`). Dua kartu pilihan di Checkout.
-- **Status pesanan:** 4 tahap berbasis timer 1/2/5 menit dari `created_at` — Diproses → Dikemas → Dikirim/*Siap diambil* → Selesai.
-- **RPC:** `create_order()` (harga & ongkir dihitung server, cek/kurangi stok, snapshot item & alamat, kosongkan keranjang, balas JSON order) dan `sync_cart()` (merge keranjang tamu ke server sekali saat login, dibatasi stok).
-- **Peta layar:** Splash → Home (search → carousel promo → Kebutuhan Pokok → chip kategori → Paling Laris), Produk (search live debounce 300 ms, filter Semua/Sembako/Rumah Tangga/Perawatan Diri/Promo/Favorit, sortir), Detail, Keranjang, Checkout (2 state), Pesanan, Profil (favorit + menu + disclaimer; pintu masuk login bagi guest).
+KopdesMart adalah konsep demo portofolio. Bukan aplikasi resmi Kementerian Koperasi. Seluruh transaksi, pembayaran, dan akun bersifat simulasi; tidak ada data yang dikirim ke server.
+
+## Lisensi
+
+[MIT](LICENSE)

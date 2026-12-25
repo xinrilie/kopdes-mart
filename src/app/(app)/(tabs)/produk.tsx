@@ -118,10 +118,7 @@ export default function ProdukScreen() {
           style={styles.searchInput}
         />
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}>
+        <View style={styles.chips}>
           {filterOptions.map((item) => {
             const active = filter === item;
             return (
@@ -143,7 +140,7 @@ export default function ProdukScreen() {
               </Pressable>
             );
           })}
-        </ScrollView>
+        </View>
 
         <View style={styles.toolbar}>
           <AppText variant="caption" tone="muted">
@@ -240,8 +237,9 @@ const styles = StyleSheet.create({
   },
   chips: {
     marginTop: 14,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 8,
-    paddingRight: 8,
   },
   chip: {
     minHeight: 36,
