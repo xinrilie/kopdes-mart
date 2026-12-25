@@ -98,21 +98,13 @@ docs/
 
 Dokumen desain ada di [`docs/design.figcraft`](docs/design.figcraft) (14 frame hi-fi, 70 interaksi, flow "KopdesMart — Alur Utama") dan ekspor prototipe mandiri [`docs/prototype.html`](docs/prototype.html) yang bisa dibuka offline di browser.
 
-| Layar | Preview |
-| --- | --- |
-| 00a Splash — Logo | `docs/previews/00a-splash-logo.png` |
-| 00b Splash — Wordmark | `docs/previews/00b-splash-wordmark.png` |
-| 00c Splash — Subline | `docs/previews/00c-splash-subline.png` |
-| 00d Splash — Tagline | `docs/previews/00d-splash-tagline.png` |
-| 01 Login | `docs/previews/01-login.png` |
-| 02 Home | `docs/previews/02-home.png` |
-| 03 Produk | `docs/previews/03-produk.png` |
-| 04 Detail Produk | `docs/previews/04-detail.png` |
-| 05 Keranjang | `docs/previews/05-keranjang.png` |
-| 06a Checkout — Antar ke Rumah | `docs/previews/06a-checkout-antar.png` |
-| 06b Checkout — Ambil di Koperasi | `docs/previews/06b-checkout-ambil.png` |
-| 07 Pesanan Saya | `docs/previews/07-pesanan.png` |
-| 08 Profil | `docs/previews/08-profil.png` |
+| | | |
+| --- | --- | --- |
+| <img src="docs/previews/02-home.png" width="220" alt="Home" /><br />**Home** | <img src="docs/previews/03-produk.png" width="220" alt="Produk" /><br />**Produk** | <img src="docs/previews/04-detail.png" width="220" alt="Detail Produk" /><br />**Detail Produk** |
+| <img src="docs/previews/05-keranjang.png" width="220" alt="Keranjang" /><br />**Keranjang** | <img src="docs/previews/06a-checkout-antar.png" width="220" alt="Checkout Antar" /><br />**Checkout — Antar** | <img src="docs/previews/07-pesanan.png" width="220" alt="Pesanan" /><br />**Pesanan Saya** |
+| <img src="docs/previews/01-login.png" width="220" alt="Login" /><br />**Login** | <img src="docs/previews/08-profil.png" width="220" alt="Profil" /><br />**Profil** | <img src="docs/previews/00a-splash-logo.png" width="220" alt="Splash" /><br />**Splash — Logo** |
+
+Semua preview ada di `docs/previews/` (00a–00d splash, 01 login, 02 home, 03 produk, 04 detail, 05 keranjang, 06a/06b checkout, 07 pesanan, 08 profil).
 
 Catatan: `previews/02-home.png` sudah diperbarui dengan screenshot aplikasi terbaru; frame lain adalah hasil desain FigCraft awal.
 
