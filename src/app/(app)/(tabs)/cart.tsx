@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, TextLink } from '@/components/button';
@@ -7,7 +7,7 @@ import { Screen } from '@/components/layout';
 import { ProductArt } from '@/components/product-art';
 import { QtyStepper } from '@/components/qty-stepper';
 import { Sheet } from '@/components/sheet';
-import { EmptyState, LoadingState } from '@/components/states';
+import { EmptyState, SkeletonList } from '@/components/states';
 import { AppText, Price } from '@/components/text';
 import { productsByIds } from '@/data/products';
 import { formatRupiah } from '@/lib/format';
@@ -18,8 +18,35 @@ const rekomendasi = productsByIds(['tisu-wajah', 'sabun-mandi']);
 
 export default function CartScreen() {
   const router = useRouter();
-  const { user, hydrated, cartLines, cartCount, subtotal, setQty, removeFromCart } = useApp();
+  const { user, hydrated, cartLines, cartCount, subtotal, setQty, removeFromCart, addToCart } = useApp();
   const [pendingRemove, setPendingRemove] = useState<string | null>(null);
+  const [lastRemoved, setLastRemoved] = useState<{
+    productId: string;
+    qty: number;
+    name: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!lastRemoved) return;
+    const timer = setTimeout(() => setLastRemoved(null), 5000);
+    return () => clearTimeout(timer);
+  }, [lastRemoved]);
+
+  const confirmRemove = () => {
+    if (!pendingRemove) return;
+    const line = cartLines.find((item) => item.productId === pendingRemove);
+    removeFromCart(pendingRemove);
+    setPendingRemove(null);
+    if (line) {
+      setLastRemoved({ productId: line.productId, qty: line.qty, name: line.product.name });
+    }
+  };
+
+  const undoRemove = () => {
+    if (!lastRemoved) return;
+    addToCart(lastRemoved.productId, lastRemoved.qty);
+    setLastRemoved(null);
+  };
 
   const checkout = () => {
     if (!user) {
@@ -29,8 +56,25 @@ export default function CartScreen() {
     router.push('/checkout');
   };
 
+  const toast = lastRemoved ? (
+    <View accessibilityLiveRegion="polite" role="alert" style={styles.toast}>
+      <AppText variant="label" style={styles.toastText} numberOfLines={1}>
+        {lastRemoved.name} dihapus
+      </AppText>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Urungkan hapus ${lastRemoved.name}`}
+        onPress={undoRemove}
+        style={({ pressed }) => [styles.toastAction, pressed && { opacity: 0.7 }]}>
+        <AppText variant="label" style={styles.toastActionText}>
+          Urungkan
+        </AppText>
+      </Pressable>
+    </View>
+  ) : undefined;
+
   return (
-    <Screen>
+    <Screen overlay={toast}>
       <View style={styles.titleRow}>
         <AppText variant="display" style={styles.title}>
           Keranjang
@@ -43,9 +87,7 @@ export default function CartScreen() {
       </View>
 
       {!hydrated ? (
-        <View style={styles.stateBox}>
-          <LoadingState label="Memuat keranjang" />
-        </View>
+        <SkeletonList label="Memuat keranjang" rows={3} />
       ) : cartLines.length === 0 ? (
         <View style={styles.stateBox}>
           <EmptyState
@@ -105,13 +147,7 @@ export default function CartScreen() {
                 Yakin menghapus{' '}
                 {cartLines.find((line) => line.productId === pendingRemove)?.product.name ?? 'item'}?
               </AppText>
-              <Button
-                label="Hapus"
-                onPress={() => {
-                  removeFromCart(pendingRemove);
-                  setPendingRemove(null);
-                }}
-              />
+              <Button label="Hapus" onPress={confirmRemove} />
               <Button
                 label="Batal"
                 variant="secondary"
@@ -246,5 +282,31 @@ const styles = StyleSheet.create({
     minHeight: 32,
     fontSize: 12,
     lineHeight: 16,
+  },
+  toast: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    maxWidth: '100%',
+    paddingLeft: 14,
+    paddingRight: 6,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: colors.navy,
+    boxShadow: '0 8px 20px rgba(22, 58, 102, 0.25)',
+    elevation: 6,
+  },
+  toastText: {
+    flexShrink: 1,
+    color: colors.white,
+  },
+  toastAction: {
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 999,
+  },
+  toastActionText: {
+    color: colors.gold,
+    fontWeight: '700',
   },
 });

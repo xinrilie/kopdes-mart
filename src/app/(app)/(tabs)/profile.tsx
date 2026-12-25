@@ -8,7 +8,7 @@ import { Button, TextLink } from '@/components/button';
 import { Screen } from '@/components/layout';
 import { ProductArt } from '@/components/product-art';
 import { Sheet } from '@/components/sheet';
-import { LoadingState } from '@/components/states';
+import { SkeletonList } from '@/components/states';
 import { AppText, Price } from '@/components/text';
 import { productsByIds } from '@/data/products';
 import { formatRupiah } from '@/lib/format';
@@ -33,7 +33,7 @@ export default function ProfileScreen() {
   if (!hydrated) {
     return (
       <Screen>
-        <LoadingState label="Memuat profil" />
+        <SkeletonList label="Memuat profil" rows={3} />
       </Screen>
     );
   }

@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { AppText } from '@/components/text';
@@ -23,7 +22,7 @@ export function BrandMini() {
   );
 }
 
-// Papan nama koperasi: atap navy–merah, panel merah (logo resmi + wordmark + subline),
+// Papan nama koperasi: panel merah (logo resmi + wordmark + subline),
 // strip putih (tagline di Login, info layanan di Home).
 export function Papan({
   variant = 'slim',
@@ -33,47 +32,9 @@ export function Papan({
   style?: StyleProp<ViewStyle>;
 }) {
   const hero = variant === 'hero';
-  const [width, setWidth] = useState(0);
-  const roofH = hero ? 30 : 15;
-  const innerSide = width > 0 ? Math.max(0, (width - (hero ? 22 : 12)) / 2) : 0;
-  const innerLeft = width > 0 ? (width - innerSide * 2) / 2 : 0;
 
   return (
     <View style={[styles.papan, style]}>
-      <View
-        style={[styles.roof, { height: roofH }]}
-        onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
-        {width > 0 ? (
-          <>
-            <View
-              pointerEvents="none"
-              style={[
-                styles.tri,
-                {
-                  borderLeftWidth: width / 2,
-                  borderRightWidth: width / 2,
-                  borderBottomWidth: roofH,
-                  borderBottomColor: colors.navy,
-                },
-              ]}
-            />
-            <View
-              pointerEvents="none"
-              style={[
-                styles.tri,
-                {
-                  left: innerLeft,
-                  borderLeftWidth: innerSide,
-                  borderRightWidth: innerSide,
-                  borderBottomWidth: Math.max(1, roofH - 3),
-                  borderBottomColor: colors.red,
-                },
-              ]}
-            />
-          </>
-        ) : null}
-      </View>
-
       <View style={[styles.panel, hero ? styles.panelHero : styles.panelSlim]}>
         <View style={hero ? styles.slotHero : styles.slotSlim}>
           <Image
@@ -146,19 +107,6 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     overflow: 'hidden',
     backgroundColor: colors.white,
-  },
-  roof: {
-    width: '100%',
-    backgroundColor: colors.white,
-  },
-  tri: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: 0,
-    height: 0,
-    borderLeftColor: 'transparent',
-    borderRightColor: 'transparent',
   },
   panel: {
     flexDirection: 'row',

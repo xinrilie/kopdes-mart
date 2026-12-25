@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Header } from '@/components/header';
 import { Divider, Screen } from '@/components/layout';
-import { EmptyState, LoadingState } from '@/components/states';
+import { EmptyState, SkeletonList } from '@/components/states';
 import { AppText } from '@/components/text';
 import { formatDate, formatRupiah, formatTime, orderProgress } from '@/lib/format';
 import { useApp, type Order } from '@/store/app-store';
@@ -32,9 +32,7 @@ export default function OrdersScreen() {
       <Header title="Pesanan" />
 
       {!hydrated ? (
-        <View style={styles.stateBox}>
-          <LoadingState label="Memuat pesanan" />
-        </View>
+        <SkeletonList label="Memuat pesanan" rows={3} />
       ) : orders.length === 0 ? (
         <View style={styles.stateBox}>
           <EmptyState

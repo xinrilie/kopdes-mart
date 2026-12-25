@@ -9,11 +9,13 @@ export function Screen({
   scroll = true,
   contentStyle,
   background = colors.bg,
+  overlay,
 }: {
   children: React.ReactNode;
   scroll?: boolean;
   contentStyle?: StyleProp<ViewStyle>;
   background?: string;
+  overlay?: React.ReactNode;
 }) {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={[styles.safe, { backgroundColor: background }]}>
@@ -31,6 +33,11 @@ export function Screen({
           {children}
         </View>
       )}
+      {overlay ? (
+        <View pointerEvents="box-none" style={styles.overlay}>
+          {overlay}
+        </View>
+      ) : null}
     </SafeAreaView>
   );
 }
@@ -72,5 +79,13 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
     backgroundColor: colors.line,
+  },
+  overlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 84,
+    alignItems: 'center',
+    paddingHorizontal: layout.gutter,
   },
 });
