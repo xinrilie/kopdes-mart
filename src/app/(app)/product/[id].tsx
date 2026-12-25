@@ -19,11 +19,11 @@ export default function ProductScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const router = useRouter();
-  const { user, addToCart, favorites, toggleFavorite } = useApp();
+  const { user, cart, addToCart, favorites, toggleFavorite } = useApp();
 
   const product = findProduct(String(id));
   const [qty, setQty] = useState(1);
-  const [added, setAdded] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [heartFocused, setHeartFocused] = useState(false);
 
   if (!product) {
@@ -44,6 +44,9 @@ export default function ProductScreen() {
 
   const percent = promoPercent(product.price, product.originalPrice);
   const favorite = favorites.includes(product.id);
+  const inCart = cart.find((line) => line.productId === product.id)?.qty ?? 0;
+  const remaining = Math.max(0, product.stock - inCart);
+  const maxQty = Math.max(1, remaining);
 
   const toggleFav = () => {
     if (!user) {
@@ -54,12 +57,14 @@ export default function ProductScreen() {
   };
 
   const add = () => {
-    addToCart(product.id, qty);
-    setAdded(true);
+    if (remaining <= 0) return;
+    addToCart(product.id, Math.min(qty, remaining));
+    setNotice('Ditambahkan ke keranjang.');
+    setQty(1);
   };
 
   const buyNow = () => {
-    addToCart(product.id, qty);
+    if (remaining > 0) addToCart(product.id, Math.min(qty, remaining));
     if (!user) router.push('/login');
     else router.push('/checkout');
   };
@@ -151,13 +156,25 @@ export default function ProductScreen() {
       </View>
 
       <View style={styles.buyRow}>
-        <QtyStepper value={qty} onChange={setQty} max={product.stock} />
-        <Button label="Keranjang" onPress={add} style={styles.cartButton} />
+        <QtyStepper
+          value={qty}
+          onChange={(next) => {
+            setQty(next);
+            setNotice(null);
+          }}
+          max={maxQty}
+        />
+        <Button
+          label={remaining === 0 ? 'Stok penuh di keranjang' : 'Keranjang'}
+          disabled={remaining === 0}
+          onPress={add}
+          style={styles.cartButton}
+        />
       </View>
       <Button label="Beli Sekarang" onPress={buyNow} variant="secondary" />
-      {added ? (
+      {notice ? (
         <AppText variant="label" tone="success" accessibilityLiveRegion="polite" style={styles.added}>
-          Ditambahkan ke keranjang.
+          {notice}
         </AppText>
       ) : null}
 

@@ -8,6 +8,7 @@ import { Button, TextLink } from '@/components/button';
 import { Screen } from '@/components/layout';
 import { ProductArt } from '@/components/product-art';
 import { Sheet } from '@/components/sheet';
+import { LoadingState } from '@/components/states';
 import { AppText, Price } from '@/components/text';
 import { productsByIds } from '@/data/products';
 import { formatRupiah } from '@/lib/format';
@@ -16,7 +17,7 @@ import { colors, radius } from '@/theme';
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const { user, orders, favorites, logout } = useApp();
+  const { user, hydrated, orders, favorites, logout } = useApp();
   const [confirmOpen, setConfirmOpen] = useState(false);
 
   const initials =
@@ -28,6 +29,14 @@ export default function ProfileScreen() {
       .join('') || 'K';
 
   const favoriteProducts = productsByIds(favorites);
+
+  if (!hydrated) {
+    return (
+      <Screen>
+        <LoadingState label="Memuat profil" />
+      </Screen>
+    );
+  }
 
   return (
     <Screen>

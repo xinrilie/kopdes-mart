@@ -7,6 +7,7 @@ import { ProductArt } from '@/components/product-art';
 import { AppText, Price } from '@/components/text';
 import type { Product } from '@/data/products';
 import { formatRupiah, promoPercent } from '@/lib/format';
+import { useApp } from '@/store/app-store';
 import { colors, focusRing } from '@/theme';
 
 export function ProductCard({
@@ -17,8 +18,11 @@ export function ProductCard({
   onQuickAdd?: () => void;
 }) {
   const router = useRouter();
+  const { cart } = useApp();
   const [focused, setFocused] = useState(false);
   const percent = promoPercent(product.price, product.originalPrice);
+  const inCart = cart.find((line) => line.productId === product.id)?.qty ?? 0;
+  const stokPenuh = product.stock <= 0 || inCart >= product.stock;
 
   return (
     <Pressable
@@ -64,13 +68,24 @@ export function ProductCard({
           {onQuickAdd ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`Tambah ${product.name} ke keranjang`}
+              accessibilityLabel={
+                stokPenuh
+                  ? `Stok ${product.name} sudah maksimal di keranjang`
+                  : `Tambah ${product.name} ke keranjang`
+              }
+              accessibilityState={{ disabled: stokPenuh }}
+              disabled={stokPenuh}
               hitSlop={6}
               onPress={(event) => {
                 event.stopPropagation();
                 onQuickAdd();
               }}
-              style={({ pressed }) => [styles.add, pressed && { opacity: 0.75 }, { cursor: 'pointer' }]}>
+              style={({ pressed }) => [
+                styles.add,
+                stokPenuh && styles.addDisabled,
+                pressed && !stokPenuh && { opacity: 0.75 },
+                { cursor: stokPenuh ? 'not-allowed' : 'pointer' },
+              ]}>
               <Ionicons name="add" size={17} color={colors.white} />
             </Pressable>
           ) : null}
@@ -155,5 +170,8 @@ const styles = StyleSheet.create({
     backgroundColor: colors.red,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  addDisabled: {
+    backgroundColor: colors.faint,
   },
 });

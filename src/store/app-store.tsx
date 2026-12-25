@@ -83,8 +83,10 @@ function reducer(state: State, action: Action): State {
         : state;
     case 'add': {
       const stock = findProduct(action.productId)?.stock ?? 0;
+      if (stock <= 0 || action.qty <= 0) return state;
       const existing = state.cart.find((line) => line.productId === action.productId);
       if (existing) {
+        if (existing.qty >= stock) return state;
         const qty = Math.min(stock, existing.qty + action.qty);
         return {
           ...state,

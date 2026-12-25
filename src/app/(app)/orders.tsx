@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button } from '@/components/button';
 import { Header } from '@/components/header';
 import { Divider, Screen } from '@/components/layout';
-import { EmptyState } from '@/components/states';
+import { EmptyState, LoadingState } from '@/components/states';
 import { AppText } from '@/components/text';
 import { formatDate, formatRupiah, formatTime, orderProgress } from '@/lib/format';
 import { useApp, type Order } from '@/store/app-store';
@@ -14,7 +14,7 @@ import { colors, radius, space } from '@/theme';
 
 export default function OrdersScreen() {
   const router = useRouter();
-  const { orders, addToCart } = useApp();
+  const { hydrated, orders, addToCart } = useApp();
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -31,7 +31,11 @@ export default function OrdersScreen() {
     <Screen>
       <Header title="Pesanan" />
 
-      {orders.length === 0 ? (
+      {!hydrated ? (
+        <View style={styles.stateBox}>
+          <LoadingState label="Memuat pesanan" />
+        </View>
+      ) : orders.length === 0 ? (
         <View style={styles.stateBox}>
           <EmptyState
             title="Belum ada pesanan"

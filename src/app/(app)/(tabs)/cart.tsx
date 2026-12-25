@@ -1,11 +1,13 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Button, TextLink } from '@/components/button';
 import { Screen } from '@/components/layout';
 import { ProductArt } from '@/components/product-art';
 import { QtyStepper } from '@/components/qty-stepper';
-import { EmptyState } from '@/components/states';
+import { Sheet } from '@/components/sheet';
+import { EmptyState, LoadingState } from '@/components/states';
 import { AppText, Price } from '@/components/text';
 import { productsByIds } from '@/data/products';
 import { formatRupiah } from '@/lib/format';
@@ -16,7 +18,8 @@ const rekomendasi = productsByIds(['tisu-wajah', 'sabun-mandi']);
 
 export default function CartScreen() {
   const router = useRouter();
-  const { user, cartLines, cartCount, subtotal, setQty, removeFromCart } = useApp();
+  const { user, hydrated, cartLines, cartCount, subtotal, setQty, removeFromCart } = useApp();
+  const [pendingRemove, setPendingRemove] = useState<string | null>(null);
 
   const checkout = () => {
     if (!user) {
@@ -39,7 +42,11 @@ export default function CartScreen() {
         ) : null}
       </View>
 
-      {cartLines.length === 0 ? (
+      {!hydrated ? (
+        <View style={styles.stateBox}>
+          <LoadingState label="Memuat keranjang" />
+        </View>
+      ) : cartLines.length === 0 ? (
         <View style={styles.stateBox}>
           <EmptyState
             title="Keranjang masih kosong"
@@ -71,7 +78,7 @@ export default function CartScreen() {
                     <TextLink
                       label="Hapus"
                       tone="muted"
-                      onPress={() => removeFromCart(line.productId)}
+                      onPress={() => setPendingRemove(line.productId)}
                     />
                   </View>
                 </View>
@@ -88,6 +95,29 @@ export default function CartScreen() {
               belanja ≥ Rp150.000.
             </AppText>
           </View>
+
+          {pendingRemove ? (
+            <Sheet
+              visible={true}
+              onClose={() => setPendingRemove(null)}
+              title="Hapus dari keranjang?">
+              <AppText variant="body" tone="muted">
+                Yakin menghapus{' '}
+                {cartLines.find((line) => line.productId === pendingRemove)?.product.name ?? 'item'}?
+              </AppText>
+              <Button
+                label="Hapus"
+                onPress={() => {
+                  removeFromCart(pendingRemove);
+                  setPendingRemove(null);
+                }}
+              />
+              <Button
+                label="Batal"
+                variant="secondary"
+                onPress={() => setPendingRemove(null)} />
+            </Sheet>
+          ) : null}
 
           <Button label="Checkout" onPress={checkout} />
 
